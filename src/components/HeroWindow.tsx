@@ -228,7 +228,7 @@ export function HeroWindow() {
   const toggleStep = (i: number) => setSteps((s) => s.map((v, j) => (j === i ? !v : v)));
 
   const chip = (active: boolean) =>
-    `rounded-full px-2 py-0.5 font-mono text-[10.5px] transition-colors ${active ? 'bg-ink text-contrast' : 'bg-muted text-sub-strong hover:text-ink'}`;
+    `shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[11px] transition-colors ${active ? 'bg-ink text-contrast' : 'bg-muted text-sub-strong hover:text-ink'}`;
 
   return (
     <div
@@ -305,9 +305,9 @@ export function HeroWindow() {
             <div className="min-w-0" role="tabpanel" aria-label={tab}>
               {tab === 'Issues' && (
                 <>
-                  <div className="mb-3 flex items-center justify-between gap-3">
+                  <div className="mb-3 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                     <p className="text-[13px] font-medium text-ink">Contribution opportunities</p>
-                    <div className="flex gap-1.5" role="group" aria-label="Filter issues">
+                    <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 [scrollbar-width:none]" role="group" aria-label="Filter issues">
                       {(['All', 'Beginner', 'Docs'] as Filter[]).map((f) => (
                         <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={chip(filter === f)}>
                           {f}{' '}

@@ -18,7 +18,9 @@ export const config = {
   host: env.HOST ?? '0.0.0.0',
   publicUrl: (env.PUBLIC_URL ?? `http://localhost:${int('PORT', 8787)}`).replace(/\/$/, ''),
   logLevel: (env.LOG_LEVEL as 'debug' | 'info' | 'warn' | 'error') ?? 'info',
-  databasePath: env.DATABASE_PATH ?? path.resolve('data/oss-hub.db'),
+  /** Postgres connection string; when unset the server uses embedded PGlite at databasePath. */
+  databaseUrl: env.DATABASE_URL ?? '',
+  databasePath: env.DATABASE_PATH ?? path.resolve('data/pglite'),
   uploadDir: env.UPLOAD_DIR ?? path.resolve('data/uploads'),
   distDir: path.resolve(env.DIST_DIR ?? 'dist'),
   trustProxy: env.TRUST_PROXY === '1' || env.TRUST_PROXY === 'true',

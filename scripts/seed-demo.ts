@@ -9,15 +9,16 @@ import { projectSchema, opportunitySchema, eventSchema } from '../shared/schema.
 import { saveEvent, saveOpportunity } from '../server/repo.ts';
 
 const file = process.env.DATABASE_PATH ?? '';
-if (!/demo/i.test(file)) {
-  console.error('Refusing to seed: DATABASE_PATH must point at a demo database (contain "demo").');
+if (process.env.DATABASE_URL || !/demo/i.test(file)) {
+  console.error('Refusing to seed: use a local demo database (DATABASE_PATH containing "demo", no DATABASE_URL).');
   process.exit(1);
 }
 
-const db = openDatabase(file);
-const existing = (db.prepare('SELECT COUNT(*) AS n FROM projects').get() as { n: number }).n;
+const db = await openDatabase({ path: file });
+const existing = (await db.one<{ n: number }>('SELECT COUNT(*)::int AS n FROM projects'))!.n;
 if (existing > 0) {
   console.log(`Demo database already has ${existing} projects; leaving it as is.`);
+  await db.close();
   process.exit(0);
 }
 
@@ -164,9 +165,10 @@ for (const p of PROJECTS) {
     setupGuideUrl: `${gh(p.slug)}#development`,
     documentationUrl: p.slug === 'lantern-docs' ? `${gh(p.slug)}/wiki` : '',
   });
-  db.prepare(
-    `INSERT INTO projects (slug, name, visibility, featured, data, created_at, updated_at, published_at) VALUES (?, ?, 'published', ?, ?, ?, ?, ?)`,
-  ).run(data.slug, data.name, data.featured ? 1 : 0, JSON.stringify(data), ts, ts, ts);
+  await db.run(
+    `INSERT INTO projects (slug, name, visibility, featured, data, created_at, updated_at, published_at) VALUES ($1, $2, 'published', $3, $4, $5, $6, $7)`,
+    [data.slug, data.name, data.featured, JSON.stringify(data), ts, ts, ts],
+  );
 }
 
 const inDays = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
@@ -209,11 +211,11 @@ for (const o of [
     verified: true,
   },
 ]) {
-  saveOpportunity(db, null, opportunitySchema.parse(o));
+  await saveOpportunity(db, null, opportunitySchema.parse(o));
 }
 
 const slugs = PROJECTS.map((p) => p.slug);
-saveEvent(
+await saveEvent(
   db,
   null,
   eventSchema.parse({
@@ -242,3 +244,4 @@ saveEvent(
 );
 
 console.log(`Seeded ${PROJECTS.length} demo projects, 3 opportunities and 1 sprint into ${file}`);
+await db.close();

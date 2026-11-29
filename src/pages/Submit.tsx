@@ -13,7 +13,7 @@ import {
 } from '../../shared/schema.ts';
 import { Checkbox, ChoiceGroup, MultiChoice, SelectField, TagInput, TextArea, TextField } from '../components/fields.tsx';
 import { Button, ErrorNote, LinkButton } from '../components/ui.tsx';
-import { HeroPill, PageHero } from '../components/PageHero.tsx';
+import { PageHero } from '../components/PageHero.tsx';
 import { ApiError, api, usePageMeta } from '../lib/api.ts';
 
 const EMPTY = {
@@ -204,7 +204,6 @@ export default function Submit() {
       <PageHero
         title="Bring your project to the community."
         intro="Have an open-source project looking for contributors? Submit it to the hub and connect with developers interested in working on real projects."
-        eyebrow={<HeroPill>Every submission is reviewed by a person</HeroPill>}
       />
 
       <div className="container-page grid gap-8 pb-12 lg:grid-cols-12" ref={formRef} style={{ scrollMarginTop: 96 }}>

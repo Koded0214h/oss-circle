@@ -2,7 +2,7 @@
 
 A directory connecting open-source projects with developers who want to contribute to them. Built from [PRD.md](PRD.md).
 
-**Stack:** React 19 + TypeScript + Vite + Tailwind CSS v4 on the front end; one Node 24 service (Hono, built-in SQLite, Zod) serving the API, the built front end, per-page share metadata, and uploaded logos.
+**Stack:** React 19 + TypeScript + Vite + Tailwind CSS v4 on the front end; one Node 24 service (Hono, PostgreSQL, Zod) serving the API, the built front end, per-page share metadata, and uploaded logos. Vite only builds the front end; in production `npm start` runs the Node server, which serves both.
 
 ## Run it
 
@@ -17,7 +17,7 @@ Reviewers sign in at `/admin` with `ADMIN_PASSWORD`.
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | API (auto-restarts) and Vite dev server together |
-| `npm run dev:demo` | Same, but on a separate `data/demo.db` filled with clearly fictional demo content |
+| `npm run dev:demo` | Same, but on a separate `data/demo-pglite` database filled with clearly fictional demo content |
 | `npm test` | Server tests: health, telemetry, validation, review workflow |
 | `npm run typecheck` | TypeScript across server, shared and front end |
 | `npm run build` | Typecheck and build the front end into `dist/` |
@@ -46,7 +46,18 @@ Reviewers also manage opportunities (only verified ones are public, and they clo
 
 ## Data
 
-SQLite at `DATABASE_PATH` (default `data/oss-hub.db`), with migrations applied on start. Uploads go to `UPLOAD_DIR`. In production, put both on persistent storage and back up the database file.
+PostgreSQL. In production set `DATABASE_URL` to any Postgres (Neon, Railway, Render, Supabase…). Locally, without `DATABASE_URL`, the server runs PGlite (real Postgres compiled to WebAssembly) in `DATABASE_PATH` (default `data/pglite`), so there is nothing to install. Migrations run on start.
+
+Tables: `submissions`, `review_events`, `projects`, `opportunities`, `events`, and the issue feed's `gfi_repos`, `gfi_issues`, `gfi_meta`. Uploaded logos go to `UPLOAD_DIR`; use persistent storage in production.
+
+`npm run opportunities -- data/pglite` (or with `DATABASE_URL`) adds or updates the verified opportunities in `scripts/add-opportunities.ts`.
+
+## Good first issues feed
+
+`/issues` lists beginner-friendly issues from the curated repository list of [goodfirstissue.dev](https://goodfirstissue.dev) (MIT, DeepSource). The server syncs it on start when stale and every `GFI_SYNC_INTERVAL_HOURS` (default 6); admins can also run it from Admin → Issue feed.
+
+- With `GITHUB_TOKEN` (read-only, public repos): live data from the GitHub GraphQL API, same filtering rules as goodfirstissue.dev, plus labels, assignment, and every published OSS Circle project.
+- Without a token: imports the dataset goodfirstissue.dev publishes in its site bundle. Only as fresh as their last deploy, no labels or assignment, and dependent on their build format.
 
 ## Observability (KodedLabs contract)
 

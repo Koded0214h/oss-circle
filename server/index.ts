@@ -13,7 +13,8 @@ if (config.isProd && (!config.sessionSecret || config.sessionSecret.length < 32)
   log.warn('SESSION_SECRET is missing or shorter than 32 characters; admin sign-in is disabled');
 if (!adminConfigured()) log.warn('ADMIN_PASSWORD not set; the admin area is disabled');
 
-const db = openDatabase(config.databasePath);
+const db = await openDatabase({ url: config.databaseUrl || undefined, path: config.databasePath });
+log.info('Database ready', { route: db.kind === 'postgres' ? 'postgres' : 'pglite' });
 const state: AppState = { shuttingDown: false };
 const app = createApp(
   { db, checkRepo: checkGithubRepo, mailer: sendEmail, uploadDir: config.uploadDir, distDir: config.distDir },
@@ -52,7 +53,7 @@ async function shutdown(signal: string) {
   } catch (err) {
     log.warn('Final telemetry flush failed', { errorType: errorType(err) });
   }
-  db.close();
+  await db.close();
   log.info('Shutdown complete');
   process.exit(0);
 }

@@ -7,28 +7,28 @@ import { probeHealth } from '../app.ts';
 
 describe('health endpoints', () => {
   it('liveness returns 200 without auth', async () => {
-    const { app } = makeApp();
+    const { app } = await makeApp();
     const res = await app.request('/healthz');
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ status: 'ok' });
   });
 
   it('readiness returns 200 when the database is usable', async () => {
-    const { app } = makeApp();
+    const { app } = await makeApp();
     const res = await app.request('/readyz');
     expect(res.status).toBe(200);
     expect((await res.json()).database.connected).toBe(true);
   });
 
   it('readiness returns 503 naming the failing dependency', async () => {
-    const { app, db, state } = makeApp();
+    const { app, db, state } = await makeApp();
     state.shuttingDown = true;
     let res = await app.request('/readyz');
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({ status: 'not_ready', failing: 'shutdown' });
 
     state.shuttingDown = false;
-    db.close();
+    await db.close();
     res = await app.request('/readyz');
     expect(res.status).toBe(503);
     expect((await res.json()).failing).toBe('database');
@@ -37,7 +37,7 @@ describe('health endpoints', () => {
 
 describe('request metrics', () => {
   it('records normalised routes without query strings', async () => {
-    const { app } = makeApp();
+    const { app } = await makeApp();
     metrics.snapshot(); // reset window
     await app.request('/api/projects/some-slug?ref=whatsapp');
     await app.request('/api/projects?q=go&tech=Go');
@@ -72,16 +72,16 @@ describe('request metrics', () => {
 });
 
 describe('telemetry delivery', () => {
-  it('builds payloads that satisfy the ingestion contract', () => {
-    const { db, state } = makeApp();
-    const p = buildPayload(probeHealth(db, state));
+  it('builds payloads that satisfy the ingestion contract', async () => {
+    const { db, state } = await makeApp();
+    const p = buildPayload(await probeHealth(db, state));
     expect(validatePayload(p)).toEqual([]);
     expect(p).toMatchObject({ live: true, ready: true, databaseConnected: true });
     expect(typeof p.processUptimeSeconds).toBe('number');
   });
 
   it('posts the final window with bearer auth on shutdown', async () => {
-    const { app, db, state } = makeApp();
+    const { app, db, state } = await makeApp();
     const calls: { url: string; init: RequestInit }[] = [];
     const fakeFetch = (async (url: string, init: RequestInit) => {
       calls.push({ url, init });
@@ -101,7 +101,7 @@ describe('telemetry delivery', () => {
   });
 
   it('never throws when the ingestion endpoint is down', async () => {
-    const { db, state } = makeApp();
+    const { db, state } = await makeApp();
     const failing = (async () => {
       throw new TypeError('network down');
     }) as unknown as typeof fetch;

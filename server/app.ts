@@ -46,8 +46,8 @@ function routeLabel(c: Parameters<typeof matchedRoutes>[0]): string {
   return p;
 }
 
-export function probeHealth(db: DB, state: AppState): HealthProbe {
-  const ping = pingDatabase(db);
+export async function probeHealth(db: DB, state: AppState): Promise<HealthProbe> {
+  const ping = await pingDatabase(db);
   return {
     live: true,
     ready: ping.ok && !state.shuttingDown,
@@ -121,8 +121,8 @@ export function createApp(deps: AppDeps, state: AppState = { shuttingDown: false
 
   // 2. Health endpoints — no auth, no deep checks for liveness.
   app.get('/healthz', (c) => c.json({ status: 'ok' }));
-  app.get('/readyz', (c) => {
-    const h = probeHealth(deps.db, state);
+  app.get('/readyz', async (c) => {
+    const h = await probeHealth(deps.db, state);
     if (h.ready) return c.json({ status: 'ready', database: { connected: true, latencyMs: h.databaseLatencyMs } });
     const failing = state.shuttingDown ? 'shutdown' : 'database';
     return c.json({ status: 'not_ready', failing }, 503);
@@ -174,7 +174,7 @@ export function createApp(deps: AppDeps, state: AppState = { shuttingDown: false
   const staticFiles = serveStatic({ root: path.relative(process.cwd(), deps.distDir) || '.' });
   app.use('*', (c, next) => (/\/[^/]+\.[a-z0-9]+$/i.test(c.req.path) ? staticFiles(c, next) : next()));
 
-  app.get('*', (c) => {
+  app.get('*', async (c) => {
     const tpl = getTemplate();
     if (!tpl) return c.text('Frontend not built. Run `npm run build`, or use `npm run dev` during development.', 503);
     const p = c.req.path.replace(/\/+$/, '') || '/';
@@ -184,7 +184,7 @@ export function createApp(deps: AppDeps, state: AppState = { shuttingDown: false
     const projectMatch = /^\/projects\/([a-z0-9-]+)$/.exec(p);
     const eventMatch = /^\/sprints\/([a-z0-9-]+)$/.exec(p);
     if (projectMatch) {
-      const project = getPublishedProject(deps.db, projectMatch[1]);
+      const project = await getPublishedProject(deps.db, projectMatch[1]);
       if (project) {
         const raster = /\.(png|jpe?g|webp)$/i.test(project.logoUrl) ? project.logoUrl : undefined;
         meta = {
@@ -196,7 +196,7 @@ export function createApp(deps: AppDeps, state: AppState = { shuttingDown: false
         };
       } else status = 404;
     } else if (eventMatch) {
-      const event = getPublicEvent(deps.db, eventMatch[1]);
+      const event = await getPublicEvent(deps.db, eventMatch[1]);
       if (event) meta = { title: `${event.title} — OSS Circle`, description: event.description || DEFAULT_DESCRIPTION, path: p };
       else status = 404;
     } else if (p.startsWith('/admin')) {

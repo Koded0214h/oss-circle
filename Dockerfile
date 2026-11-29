@@ -7,7 +7,8 @@ RUN npm run build && npm prune --omit=dev
 
 FROM node:24-slim
 WORKDIR /app
-ENV NODE_ENV=production PORT=8787 DATABASE_PATH=/data/oss-hub.db UPLOAD_DIR=/data/uploads
+# set DATABASE_URL for Postgres; without it the server falls back to embedded PGlite in /data/pglite
+ENV NODE_ENV=production PORT=8787 DATABASE_PATH=/data/pglite UPLOAD_DIR=/data/uploads
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/server ./server

@@ -58,14 +58,15 @@ export function IssueFeedAdmin() {
   return (
     <>
       <PageTitle title="Good first issues feed">
-        <Button onClick={sync} disabled={busy || data.running || !data.configured}>
+        <Button onClick={sync} disabled={busy || data.running}>
           {data.running ? 'Syncing…' : 'Sync now'}
         </Button>
       </PageTitle>
       {!data.configured && (
-        <div className="mb-6">
-          <ErrorNote>Set GITHUB_TOKEN on the server to sync issues. A read-only token with public repository access is enough.</ErrorNote>
-        </div>
+        <p className="mb-6 rounded-[14px] border border-line bg-surface px-4 py-3 text-[14px] text-sub-strong">
+          No GITHUB_TOKEN is set, so the sync imports the dataset published by goodfirstissue.dev. It's only as fresh as their last deploy and has no
+          labels or assignment info. Add a read-only token for live GitHub data.
+        </p>
       )}
       <div className="grid gap-6 md:grid-cols-3">
         <Panel title="Issues">
@@ -76,7 +77,7 @@ export function IssueFeedAdmin() {
           <p className="text-[18px] font-medium">{s?.lastSyncAt ? formatDate(s.lastSyncAt, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Never'}</p>
           {s?.durationMs !== undefined && s.lastSyncAt && (
             <p className="mt-1 text-[13px] text-sub">
-              {Math.round(s.durationMs / 1000)}s, {s.skipped ?? 0} repositories skipped, list from {s.source === 'upstream' ? 'goodfirstissue.dev' : 'bundled snapshot'}
+              {Math.round(s.durationMs / 1000)}s, {s.skipped ?? 0} repositories skipped, from {s.source === 'github' ? 'GitHub' : 'the goodfirstissue.dev snapshot'}
             </p>
           )}
         </Panel>

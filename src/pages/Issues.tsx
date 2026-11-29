@@ -13,7 +13,7 @@ export interface FeedIssue {
   url: string;
   createdAt: string;
   comments: number;
-  assigned: boolean;
+  assigned: boolean | null;
   labels: { name: string; color: string }[];
   repo: { fullName: string; owner: string; name: string; description: string; url: string; stars: number; language: string; onHub: boolean };
 }
@@ -25,7 +25,8 @@ interface Feed {
   pageSize: number;
   facets: { languages: { value: string; count: number }[] };
   totals: { issues: number; repos: number };
-  status: { state: string; lastSyncAt?: string } | null;
+  status: { state: string; lastSyncAt?: string; source?: string } | null;
+  hasLabels: boolean;
   attribution: { name: string; url: string; list: string };
 }
 
@@ -108,11 +109,8 @@ export function IssueCard({ issue, showRepo = true }: { issue: FeedIssue; showRe
           {issue.comments}
         </span>
         <span>{timeAgo(issue.createdAt)}</span>
-        {issue.assigned ? (
-          <span className="rounded-full bg-muted px-2 py-0.5 text-sub-strong">Assigned</span>
-        ) : (
-          <span className="rounded-full bg-success/12 px-2 py-0.5 text-success">Open to take</span>
-        )}
+        {issue.assigned === true && <span className="rounded-full bg-muted px-2 py-0.5 text-sub-strong">Assigned</span>}
+        {issue.assigned === false && <span className="rounded-full bg-success/12 px-2 py-0.5 text-success">Open to take</span>}
         <span className={`${roundArrowClass} ml-auto size-9`} aria-hidden="true">
           <ArrowGlyph />
         </span>
@@ -189,7 +187,8 @@ export default function Issues() {
         title="Good first issues."
         intro={
           <>
-            Fresh beginner-friendly issues from active open-source projects, refreshed every few hours. Built on the curated project list from{' '}
+            {feed?.status?.source === 'github' ? 'Fresh beginner-friendly issues from active open-source projects, synced from GitHub every few hours.' : 'Beginner-friendly issues from active open-source projects.'}{' '}
+            Built on the curated project list from{' '}
             <a href="https://goodfirstissue.dev" target="_blank" rel="noopener noreferrer" className="font-medium text-ink underline underline-offset-4">
               goodfirstissue.dev
             </a>
@@ -232,17 +231,17 @@ export default function Issues() {
                 ))}
               </div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-line pt-4">
-                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Label">
+                {feed?.hasLabels !== false && <div className="flex flex-wrap gap-1.5" role="group" aria-label="Label">
                   {LABELS.map((l) => (
                     <button key={l} type="button" aria-pressed={label === l} onClick={() => setParam('label', label === l ? '' : l)} className={`${pill(label === l)} font-mono text-[12px]`}>
                       {l}
                     </button>
                   ))}
-                </div>
-                <label className="flex items-center gap-2 text-[13.5px] text-sub-strong">
+                </div>}
+                {feed?.hasLabels !== false && <label className="flex items-center gap-2 text-[13.5px] text-sub-strong">
                   <input type="checkbox" className="size-4 accent-ink" checked={unassigned} onChange={(e) => setParam('unassigned', e.target.checked ? '1' : '')} />
                   Unassigned only
-                </label>
+                </label>}
                 <div className="ml-auto flex rounded-full bg-muted p-1" role="group" aria-label="Sort">
                   {SORTS.map((s) => (
                     <button
@@ -261,7 +260,11 @@ export default function Issues() {
 
             <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 font-mono text-[12.5px] text-sub">
               <span aria-live="polite">{feed ? `${feed.total.toLocaleString()} issues across ${feed.totals.repos.toLocaleString()} projects` : ' '}</span>
-              {feed?.status?.lastSyncAt && <span>Updated {timeAgo(feed.status.lastSyncAt)}</span>}
+              {feed?.status?.lastSyncAt && (
+                <span>
+                  {feed.status.source === 'goodfirstissue.dev' ? 'Imported from goodfirstissue.dev' : 'Synced from GitHub'} {timeAgo(feed.status.lastSyncAt)}
+                </span>
+              )}
             </div>
 
             {error && <ErrorNote>{error}</ErrorNote>}

@@ -8,7 +8,7 @@ const PNG_1PX = Buffer.from(
 
 describe('project submission', () => {
   it('rejects invalid input with field-level errors', async () => {
-    const { app } = makeApp();
+    const { app } = await makeApp();
     const res = await app.request(
       '/api/submissions',
       json(validSubmission({ repositoryUrl: 'https://gitlab.com/x/y', submitterEmail: 'nope', confirmPublic: false })),
@@ -19,24 +19,24 @@ describe('project submission', () => {
   });
 
   it('rejects repositories GitHub reports as missing or private', async () => {
-    const { app } = makeApp({ repo: { exists: false, isPublic: false } });
+    const { app } = await makeApp({ repo: { exists: false, isPublic: false } });
     const res = await app.request('/api/submissions', json(validSubmission()));
     expect(res.status).toBe(422);
     expect((await res.json()).fields.repositoryUrl).toMatch(/public repository/);
   });
 
   it('accepts unverified repos when GitHub cannot be reached', async () => {
-    const { app } = makeApp({ repo: { verified: false, exists: undefined, isPublic: undefined, reason: 'TimeoutError' } });
+    const { app } = await makeApp({ repo: { verified: false, exists: undefined, isPublic: undefined, reason: 'TimeoutError' } });
     const res = await app.request('/api/submissions', json(validSubmission()));
     expect(res.status).toBe(201);
   });
 
   it('stores a valid submission as pending and emails the maintainer', async () => {
-    const { app, db, sent } = makeApp();
+    const { app, db, sent } = await makeApp();
     const res = await app.request('/api/submissions', json(validSubmission()));
     expect(res.status).toBe(201);
     expect(await res.json()).toMatchObject({ status: 'pending_review' });
-    const row = db.prepare('SELECT submission_status FROM submissions').get() as { submission_status: string };
+    const row = (await db.one<{ submission_status: string }>('SELECT submission_status FROM submissions'))!;
     expect(row.submission_status).toBe('pending_review');
     expect(sent[0].to).toBe('ada@example.com');
     // nothing is public before review
@@ -44,7 +44,7 @@ describe('project submission', () => {
   });
 
   it('accepts a multipart submission with a logo and rejects disguised files', async () => {
-    const { app } = makeApp();
+    const { app } = await makeApp();
     const form = new FormData();
     form.set('payload', JSON.stringify(validSubmission()));
     form.set('logo', new File([PNG_1PX], 'logo.png', { type: 'image/png' }));
@@ -60,16 +60,16 @@ describe('project submission', () => {
   });
 
   it('silently drops honeypot submissions', async () => {
-    const { app, db } = makeApp();
+    const { app, db } = await makeApp();
     const res = await app.request('/api/submissions', json({ ...validSubmission(), company: 'spam inc' }));
     expect(res.status).toBe(201);
-    expect((db.prepare('SELECT COUNT(*) AS n FROM submissions').get() as { n: number }).n).toBe(0);
+    expect((await db.one<{ n: number }>('SELECT COUNT(*)::int AS n FROM submissions'))!.n).toBe(0);
   });
 });
 
 describe('admin review workflow', () => {
   it('blocks unauthenticated and cross-site admin requests', async () => {
-    const { app } = makeApp();
+    const { app } = await makeApp();
     expect((await app.request('/api/admin/submissions')).status).toBe(401);
     expect((await app.request('/api/admin/login', json({ password: 'wrong' }))).status).toBe(401);
     const cookie = await adminCookie(app);
@@ -82,7 +82,7 @@ describe('admin review workflow', () => {
   });
 
   it('takes a submission from pending to published to unlisted', async () => {
-    const { app, sent } = makeApp();
+    const { app, sent } = await makeApp();
     await app.request('/api/submissions', json(validSubmission()));
     const cookie = await adminCookie(app);
     const h = adminHeaders(cookie);
@@ -135,7 +135,7 @@ describe('admin review workflow', () => {
 
 describe('opportunities', () => {
   it('only shows verified entries and closes them after the deadline', async () => {
-    const { app } = makeApp();
+    const { app } = await makeApp();
     const h = adminHeaders(await adminCookie(app));
     const base = {
       title: 'Programme',

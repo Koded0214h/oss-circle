@@ -17,10 +17,10 @@ export function publicRoutes(deps: AppDeps) {
   const app = new Hono();
   const submitLimiter = new RateLimiter(config.isTest ? 1000 : 5, 60 * 60 * 1000);
 
-  app.get('/projects', (c) => {
+  app.get('/projects', async (c) => {
     const q = c.req.query();
     return c.json(
-      repo.searchProjects(db, {
+      await repo.searchProjects(db, {
         q: q.q?.slice(0, 100),
         tech: list(q.tech),
         category: list(q.category),
@@ -33,30 +33,30 @@ export function publicRoutes(deps: AppDeps) {
     );
   });
 
-  app.get('/projects/featured', (c) => c.json({ items: repo.featuredProjects(db) }));
+  app.get('/projects/featured', async (c) => c.json({ items: await repo.featuredProjects(db) }));
 
-  app.get('/projects/:slug', (c) => {
-    const project = repo.getPublishedProject(db, c.req.param('slug'));
+  app.get('/projects/:slug', async (c) => {
+    const project = await repo.getPublishedProject(db, c.req.param('slug'));
     if (!project) return c.json({ error: 'Project not found' }, 404);
-    return c.json({ project, related: repo.relatedProjects(db, project) });
+    return c.json({ project, related: await repo.relatedProjects(db, project) });
   });
 
-  app.get('/stats', (c) => c.json(repo.projectStats(db)));
+  app.get('/stats', async (c) => c.json(await repo.projectStats(db)));
 
-  app.get('/opportunities', (c) => c.json({ items: repo.listOpportunities(db, { publicOnly: true }) }));
+  app.get('/opportunities', async (c) => c.json({ items: await repo.listOpportunities(db, { publicOnly: true }) }));
 
-  app.get('/events', (c) => c.json({ items: repo.listEvents(db, { publicOnly: true }) }));
+  app.get('/events', async (c) => c.json({ items: await repo.listEvents(db, { publicOnly: true }) }));
 
-  app.get('/events/:slug', (c) => {
-    const event = repo.getPublicEvent(db, c.req.param('slug'));
+  app.get('/events/:slug', async (c) => {
+    const event = await repo.getPublicEvent(db, c.req.param('slug'));
     return event ? c.json(event) : c.json({ error: 'Event not found' }, 404);
   });
 
-  app.get('/issues', (c) => {
+  app.get('/issues', async (c) => {
     const q = c.req.query();
     const sort = (['newest', 'stars', 'quiet'] as const).find((s) => s === q.sort) ?? 'newest';
     return c.json(
-      queryFeed(db, {
+      await queryFeed(db, {
         q: q.q?.slice(0, 100),
         language: list(q.language),
         label: q.label?.slice(0, 50),
@@ -129,7 +129,7 @@ export function publicRoutes(deps: AppDeps) {
         }
       }
 
-      const id = repo.createSubmission(db, data, logoPath, repoCheck);
+      const id = await repo.createSubmission(db, data, logoPath, repoCheck);
       log.info('Submission received', { submissionId: id, repoVerified: repoCheck.verified });
 
       void deps.mailer({ to: data.submitterEmail, ...templates.received(data.submitterName, data.projectName) });

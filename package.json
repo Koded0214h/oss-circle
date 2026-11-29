@@ -11,15 +11,18 @@
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "smoke": "node scripts/smoke.mjs",
-    "seed:demo": "DATABASE_PATH=data/demo.db node --disable-warning=ExperimentalWarning scripts/seed-demo.ts",
-    "dev:demo": "npm run seed:demo && DATABASE_PATH=data/demo.db npm run dev"
+    "seed:demo": "DATABASE_PATH=data/demo-pglite node --disable-warning=ExperimentalWarning scripts/seed-demo.ts",
+    "dev:demo": "npm run seed:demo && DATABASE_PATH=data/demo-pglite npm run dev",
+    "opportunities": "node --disable-warning=ExperimentalWarning scripts/add-opportunities.ts"
   },
   "type": "module",
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
     "@hono/node-server": "^2.1.11",
     "hono": "^4.13.23",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.3",
@@ -28,6 +31,7 @@
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",

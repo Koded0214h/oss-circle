@@ -6,8 +6,8 @@ import { createApp, type AppState } from '../app.ts';
 import type { RepoCheck } from '../lib/github.ts';
 import type { Email } from '../lib/email.ts';
 
-export function makeApp(opts: { repo?: Partial<RepoCheck>; githubToken?: string; gfiFetch?: typeof fetch } = {}) {
-  const db = openDatabase(':memory:');
+export async function makeApp(opts: { repo?: Partial<RepoCheck>; githubToken?: string; gfiFetch?: typeof fetch } = {}) {
+  const db = await openDatabase(':memory:');
   const uploadDir = fs.mkdtempSync(path.join(os.tmpdir(), 'osshub-uploads-'));
   const sent: Email[] = [];
   const state: AppState = { shuttingDown: false };
@@ -66,7 +66,7 @@ export const json = (body: unknown, headers: Record<string, string> = {}) => ({
   body: JSON.stringify(body),
 });
 
-export async function adminCookie(app: ReturnType<typeof makeApp>['app']) {
+export async function adminCookie(app: Awaited<ReturnType<typeof makeApp>>['app']) {
   const res = await app.request('/api/admin/login', json({ password: 'test-password' }));
   if (res.status !== 200) throw new Error(`login failed: ${res.status}`);
   return res.headers.get('set-cookie')!.split(';')[0];
