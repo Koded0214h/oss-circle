@@ -47,6 +47,7 @@ describe('request metrics', () => {
     expect(routes).toContain('/api/projects/:slug');
     expect(routes).toContain('/api/projects');
     expect(routes.some((r) => r.includes('?') || r.includes('some-slug'))).toBe(false);
+    expect(routes.every((r) => r.startsWith('/'))).toBe(true); // Nerve rejects anything else
     expect(snap.requestCount).toBe(3);
     expect(snap.status4xx).toBe(2); // unknown slug + unknown route
     expect(snap.status2xx).toBe(1);

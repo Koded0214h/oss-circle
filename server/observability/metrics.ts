@@ -5,7 +5,7 @@
 
 const MAX_SAMPLES = 10_000; // per window, reservoir-sampled beyond this
 const MAX_ROUTES = 200;
-const OVERFLOW_ROUTE = '__other__';
+const OVERFLOW_ROUTE = '/(other)';
 
 interface RouteStats {
   requestCount: number;

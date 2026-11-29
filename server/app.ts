@@ -42,7 +42,8 @@ function routeLabel(c: Parameters<typeof matchedRoutes>[0]): string {
   const routes = matchedRoutes(c);
   const r = routes[c.req.routeIndex] ?? routes[routes.length - 1];
   const p = r?.path;
-  if (!p || p === '*' || p === '/*') return c.req.method === 'GET' ? 'spa_or_static' : 'unmatched';
+  // Nerve requires route labels that start with "/"
+  if (!p || p === '*' || p === '/*') return c.req.method === 'GET' ? '/*' : '/(unmatched)';
   return p;
 }
 
@@ -80,7 +81,7 @@ export function createApp(deps: AppDeps, state: AppState = { shuttingDown: false
     const route = routeLabel(c);
     const status = c.res.status;
     metrics.record(route, status, durationMs);
-    const quiet = route === '/healthz' || route === '/readyz' || route === 'spa_or_static';
+    const quiet = route === '/healthz' || route === '/readyz' || route === '/*';
     const fields = {
       requestId,
       correlationId,

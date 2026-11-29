@@ -12,9 +12,11 @@ export interface HealthProbe {
 
 export type TelemetryPayload = RequestSnapshot &
   HealthProbe & {
+    collectedAt: string;
     processUptimeSeconds: number;
     threadCount?: number;
     openFileDescriptors?: number;
+    eventLoopLagMs?: number;
   };
 
 const MAX_QUEUE = 5; // windows; older ones are discarded
@@ -31,12 +33,14 @@ export function validatePayload(p: TelemetryPayload): string[] {
   if (!(p.latencyP50Ms <= p.latencyP95Ms && p.latencyP95Ms <= p.latencyP99Ms)) problems.push('percentiles not ordered');
   if (p.routes.length > 200) problems.push('too many routes');
   if (p.routes.some((r) => r.route.includes('?'))) problems.push('query string in route');
+  if (p.routes.some((r) => !r.route.startsWith('/') || r.route.length > 160)) problems.push('route label must start with / and be at most 160 chars');
   return problems;
 }
 
 export function buildPayload(health: HealthProbe): TelemetryPayload {
   const rt = runtimeEvidence();
-  const payload: TelemetryPayload = { ...metrics.snapshot(), ...rt, ...health };
+  const lag = eventLoopLag();
+  const payload: TelemetryPayload = { collectedAt: new Date().toISOString(), ...metrics.snapshot(), ...rt, eventLoopLagMs: lag.p99, ...health };
   // drop undefined runtime fields (platform-dependent) so the JSON stays clean
   for (const k of Object.keys(payload) as (keyof TelemetryPayload)[]) if (payload[k] === undefined) delete payload[k];
   return payload;
@@ -111,13 +115,12 @@ export function startTelemetry(probe: () => Promise<HealthProbe>, fetchImpl: typ
         log.error('Telemetry snapshot failed validation; discarded', { problems });
         return;
       }
-      const lag = eventLoopLag();
       log.info('telemetry snapshot', {
         windowSeconds: payload.windowSeconds,
         requestCount: payload.requestCount,
         errorCount: payload.errorCount,
         latencyP95Ms: payload.latencyP95Ms,
-        eventLoopLagP99Ms: lag.p99,
+        eventLoopLagMs: payload.eventLoopLagMs,
         databaseLatencyMs: payload.databaseLatencyMs,
         ready: payload.ready,
       });
