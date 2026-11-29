@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#fafaf8"/>
+  <g opacity="0.6">
+    <pattern id="g" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#171717" stroke-opacity="0.06"/></pattern>
+    <rect width="1200" height="630" fill="url(#g)"/>
+  </g>
+  <g transform="translate(80 80)">
+    <rect width="56" height="56" rx="14" fill="#171717"/>
+    <rect x="12" y="12" width="10" height="10" rx="2.4" fill="#b8f34a"/>
+    <rect x="34" y="34" width="10" height="10" rx="2.4" fill="#b8f34a"/>
+    <rect x="23" y="23" width="10" height="10" rx="2.4" fill="#fafaf8" opacity=".35"/>
+    <text x="76" y="38" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="30" font-weight="600" fill="#171717">OSS Circle</text>
+  </g>
+  <text font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="78" font-weight="500" letter-spacing="-3" fill="#171717">
+    <tspan x="80" y="300">Find your next</tspan>
+    <tspan x="80" y="390">open-source contribution.</tspan>
+  </text>
+  <text x="80" y="470" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="28" fill="#5c5c5c">Discover projects. Meet maintainers. Make contributions.</text>
+  <g transform="translate(860 60)">
+    <rect x="0" y="0" width="22" height="22" rx="5" fill="#ecece7"/><rect x="28" y="0" width="22" height="22" rx="5" fill="#cdee8f"/><rect x="56" y="0" width="22" height="22" rx="5" fill="#b8f34a"/><rect x="84" y="0" width="22" height="22" rx="5" fill="#dfe9c9"/><rect x="112" y="0" width="22" height="22" rx="5" fill="#b8f34a"/><rect x="140" y="0" width="22" height="22" rx="5" fill="#ecece7"/><rect x="168" y="0" width="22" height="22" rx="5" fill="#cdee8f"/>
+    <rect x="0" y="28" width="22" height="22" rx="5" fill="#dfe9c9"/><rect x="28" y="28" width="22" height="22" rx="5" fill="#ecece7"/><rect x="56" y="28" width="22" height="22" rx="5" fill="#cdee8f"/><rect x="84" y="28" width="22" height="22" rx="5" fill="#b8f34a"/><rect x="112" y="28" width="22" height="22" rx="5" fill="#ecece7"/><rect x="140" y="28" width="22" height="22" rx="5" fill="#b8f34a"/><rect x="168" y="28" width="22" height="22" rx="5" fill="#dfe9c9"/>
+  </g>
+  <rect x="80" y="530" width="230" height="52" rx="26" fill="#171717"/>
+  <text x="195" y="563" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#ffffff">Explore Projects</text>
+</svg>
