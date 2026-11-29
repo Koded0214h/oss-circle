@@ -79,15 +79,17 @@ Fill this in before the first deploy:
 
 | Item | Value |
 | --- | --- |
-| Runtime identity | _e.g. container `oss-hub` built from `Dockerfile`_ |
-| Domain | _TBD_ |
-| Liveness URL | `https://<domain>/healthz` |
-| Readiness URL | `https://<domain>/readyz` |
-| KodedLabs service ID | _TBD: required_ |
-| Ingestion token provisioning | _TBD: runtime secret store_ |
+| Runtime identity | Docker container `oss-circle` (image `oss-circle:<git sha>`) on the `kodedlabs` VPS, bound to `127.0.0.1:8020`, data volume `oss-circle-data`, env in `~/oss-circle/.env.production` (mode 600) |
+| Domain | `https://api.oss-circle.kodedlabs.com` (nginx + Let's Encrypt via `~/oss-circle-tls.sh`); frontend on Vercel proxies `/api` there (`vercel.json`) |
+| Liveness URL | `https://api.oss-circle.kodedlabs.com/healthz` |
+| Readiness URL | `https://api.oss-circle.kodedlabs.com/readyz` |
+| Database | Neon Postgres (`DATABASE_URL`) |
+| KodedLabs service ID | _TBD: required to enable telemetry delivery_ |
+| Ingestion token provisioning | _TBD: add `KODEDLABS_*` to `.env.production`_ |
 | Reporting interval | 60 s |
-| Owner | _TBD_ |
-| Rollback command | _TBD: e.g. redeploy previous image tag_ |
+| Owner | KodedLabs |
+| Deploy | `cd ~/oss-circle && git pull && docker build -t oss-circle:$(git rev-parse --short HEAD) -t oss-circle:latest . && docker rm -f oss-circle && docker run -d --name oss-circle --restart unless-stopped -p 127.0.0.1:8020:8787 --env-file .env.production -v oss-circle-data:/data --memory 512m oss-circle:latest` |
+| Rollback command | same `docker rm -f oss-circle && docker run …` with the previous tag, e.g. `oss-circle:a5b962a`, instead of `latest` |
 
 Before go-live, confirm in staging:
 
