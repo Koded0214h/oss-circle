@@ -13,6 +13,7 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/server ./server
 COPY --from=build /app/shared ./shared
+COPY --from=build /app/scripts ./scripts
 COPY --from=build /app/package.json ./
 VOLUME /data
 EXPOSE 8787

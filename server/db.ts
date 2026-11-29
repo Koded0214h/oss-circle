@@ -159,8 +159,11 @@ async function openPostgres(url: string): Promise<DB> {
     max: Number(process.env.DATABASE_POOL_SIZE ?? 10),
     connectionTimeoutMillis: 5000,
     idleTimeoutMillis: 30_000,
-    // managed hosts (Neon, Render…) require TLS; local servers usually don't
-    ssl: /sslmode=disable|localhost|127\.0\.0\.1/.test(url) ? undefined : { rejectUnauthorized: false },
+    // managed hosts (Neon, Render…) require TLS with verified certificates; local servers usually don't use TLS.
+    // DATABASE_SSL_INSECURE=1 accepts self-signed certificates (only for hosts that need it).
+    ssl: /sslmode=disable|localhost|127\.0\.0\.1/.test(url)
+      ? undefined
+      : { rejectUnauthorized: process.env.DATABASE_SSL_INSECURE !== '1' },
   });
   const base = wrap((sql, params) => pool.query(sql, params as unknown[]));
   return {
