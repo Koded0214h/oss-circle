@@ -52,6 +52,21 @@ const ENTRIES = [
     status: 'open',
     verified: true,
   },
+  {
+    // checked against openssf.org/blog/2026/12/04 on 2026-12-06
+    title: 'OpenSSF Mentorship: Winter–Spring 2027',
+    organisation: 'Open Source Security Foundation (OpenSSF)',
+    description:
+      'A 12-week mentorship (18 Jan – 9 Apr 2027) on real open-source security tooling with the maintainers who build it. Nine projects are looking for mentees, covering supply-chain risk research, AI-driven vulnerability discovery, SBOM enrichment (for example BOMHort’s Dependency Intelligence work in Go), compliance tooling, remediation, Git security, developer education and secure releases.',
+    category: 'Mentorship programme',
+    eligibility:
+      'Students and anyone getting into open source. Each project lists its own skills (often Go or Python, Git, and an interest in supply-chain security). Apply on LFX Mentorship with a profile and a project-specific cover letter; up to three applications at a time. Decisions on 8 January 2027.',
+    compensation: '',
+    deadline: '2026-12-17',
+    applicationUrl: 'https://openssf.org/blog/2026/12/04/apply-now-openssf-winter-spring-2027-mentorship-opportunities/',
+    status: 'open',
+    verified: true,
+  },
 ];
 
 const targets: { url?: string; path?: string }[] = process.env.DATABASE_URL
