@@ -67,6 +67,105 @@ const ENTRIES = [
     status: 'open',
     verified: true,
   },
+  // The entries below were checked against each official page on 2026-12-06.
+  {
+    title: 'Outreachy',
+    organisation: 'Software Freedom Conservancy',
+    description:
+      'Paid, remote, three-month internships in open source: programming, documentation, design, data science, community work and more. Cohorts run May to August and December to March, and applicants make small contributions to a project before they are selected.',
+    category: 'Open-source internship',
+    eligibility:
+      'Anyone who faces underrepresentation, systemic bias or discrimination in the tech industry where they live. No previous open-source experience is needed. Applications for the May cohort have opened in early February.',
+    compensation: '$7,000 USD total stipend',
+    deadline: '',
+    applicationUrl: 'https://www.outreachy.org/apply/',
+    status: 'upcoming',
+    verified: true,
+  },
+  {
+    title: 'LFX Mentorship',
+    organisation: 'The Linux Foundation',
+    description:
+      'Paid, mentored contributions to Linux Foundation and CNCF projects such as Kubernetes and OpenSSF tools. Programmes run in several terms a year, each with its own project, mentors and dates.',
+    category: 'Mentorship programme',
+    eligibility:
+      'Open to mentees worldwide. Create an LFX profile, pick a programme and send a cover letter for that project. You can have up to three applications open at once.',
+    compensation:
+      'Stipend for funded programmes, adjusted by country (between $1,000 and $6,600 USD), paid in two instalments after the midterm and final evaluations',
+    deadline: '',
+    applicationUrl: 'https://mentorship.linuxfoundation.org/',
+    status: 'ongoing',
+    verified: true,
+  },
+  {
+    title: 'MLH Fellowship: Open Source track',
+    organisation: 'Major League Hacking',
+    description:
+      'A 12-week, remote internship alternative where you contribute to open-source projects that companies depend on, in a pod of about 10 fellows with code reviews, pair programming and career training. The Spring 2027 batch runs 25 January to 16 April 2027, 20 hours a week.',
+    category: 'Fellowship',
+    eligibility: 'Aspiring software engineers. Batches run in schedules that suit most major time zones.',
+    compensation: 'Educational stipend in select programmes',
+    deadline: '',
+    applicationUrl: 'https://fellowship.mlh.com/programs/open-source',
+    status: 'open',
+    verified: true,
+  },
+  {
+    title: 'Summer of Bitcoin',
+    organisation: 'Summer of Bitcoin',
+    description:
+      'A 12-week summer internship on open-source Bitcoin projects, with developer and designer tracks. Selected applicants first take part in a hands-on Bitcoin bootcamp, then write a proposal with an organisation. Last cycle, applications closed in mid-February.',
+    category: 'Open-source internship',
+    eligibility:
+      'Students enrolled in a university or high-school programme, with strong programming or design skills, some open-source experience and full-time availability over the summer.',
+    compensation: 'Stipend paid in bitcoin, adjusted by country (from $3,000 to $6,600 USD; $3,000 for Nigeria)',
+    deadline: '',
+    applicationUrl: 'https://www.summerofbitcoin.org/',
+    status: 'upcoming',
+    verified: true,
+  },
+  {
+    title: 'European Summer of Code',
+    organisation: 'European Summer of Code',
+    description:
+      'Funds stipends for contributors new to open source anywhere in the world, and matches them with open-source projects and applied AI projects in Europe. Projects are released in batches, each with its own timeline and terms.',
+    category: 'Paid open-source programme',
+    eligibility:
+      'Contributors new to open source, worldwide. Register with ESoC, then follow the application steps on each project card. Last cycle, applications opened in February.',
+    compensation: 'Stipend (varies by project)',
+    deadline: '',
+    applicationUrl: 'https://www.esoc.dev/',
+    status: 'upcoming',
+    verified: true,
+  },
+  {
+    title: 'Igalia Coding Experience',
+    organisation: 'Igalia',
+    description:
+      'A grant programme that gives people their first professional experience, working hand in hand with Igalia engineers on open-source projects such as browsers, graphics and multimedia. The 2026 selection is closed; watch Igalia for the next round.',
+    category: 'Grant',
+    eligibility:
+      'People studying computer science, IT or free software, formally (for example at a university) or self-taught.',
+    compensation: '',
+    deadline: '',
+    applicationUrl: 'https://www.igalia.com/coding-experience/',
+    status: 'upcoming',
+    verified: true,
+  },
+  {
+    title: 'OpenSats grants',
+    organisation: 'OpenSats',
+    description:
+      'A non-profit that funds free and open-source contributors to Bitcoin, nostr and related projects. It has allocated over $21 million to 252 grantees in 40 countries. The board reviews applications for impact on Bitcoin, open-source licensing, and transparency and education.',
+    category: 'Grant',
+    eligibility:
+      'Contributors and projects with a proper open-source licence whose work benefits Bitcoin, nostr or related free software. Code and documents from funded work must be public.',
+    compensation: 'Grant funding (amount set per application)',
+    deadline: '',
+    applicationUrl: 'https://opensats.org/apply',
+    status: 'open',
+    verified: true,
+  },
 ];
 
 const targets: { url?: string; path?: string }[] = process.env.DATABASE_URL
