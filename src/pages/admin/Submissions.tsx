@@ -182,6 +182,19 @@ export function SubmissionDetail() {
     }
   }
 
+  async function publishNow() {
+    setBusy(true);
+    try {
+      await api(`/api/admin/projects/${s!.projectId}/publish`, { method: 'POST' });
+      setData(await api<Detail>(`/api/admin/submissions/${s!.id}`));
+      setToast('Published');
+    } catch (e) {
+      setToast((e as ApiError).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function addNote() {
     if (!note.trim()) return;
     try {
@@ -293,9 +306,17 @@ export function SubmissionDetail() {
                 </Button>
               ))}
             </div>
+            {s.status === 'approved' && s.projectId && (
+              <div className="mt-4 rounded-xl bg-success/10 p-3">
+                <p className="text-[13px] text-sub-strong">Approved as a draft. It isn't on the site until you publish it.</p>
+                <Button className="mt-2 w-full" onClick={publishNow} disabled={busy}>
+                  Publish now
+                </Button>
+              </div>
+            )}
             {(s.status === 'approved' || s.status === 'published' || s.status === 'unlisted') && s.projectId && (
               <p className="mt-4 text-[13px] text-sub-strong">
-                Publishing and unlisting happen on the{' '}
+                Edit the listing, publish or unlist it on the{' '}
                 <Link to={`/admin/projects/${s.projectId}`} className="font-medium text-ink underline">
                   project listing
                 </Link>
@@ -356,7 +377,7 @@ export function SubmissionDetail() {
         onCancel={() => setAction(null)}
         onConfirm={runAction}
       >
-        {action?.status === 'approved' && <p>This creates a draft listing you can edit before publishing.</p>}
+        {action?.status === 'approved' && <p>This creates a draft listing. Publish it afterwards to show it on the site.</p>}
         {(action?.needsMessage || action?.status === 'rejected') && (
           <div className="mt-2">
             <TextArea
