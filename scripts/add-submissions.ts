@@ -69,10 +69,13 @@ const ENTRIES: { input: SubmissionInput; note: string }[] = [
     },
   },
   {
-    note: 'Added by an admin for review. Confirm the maintainers want it listed before publishing.',
+    note: 'Added by an admin for review on behalf of the maintainer. His GitHub email is private: replace the no-reply address once he shares one.',
     input: {
       ...submitter,
-      submitterRole: 'Authorised contributor submitting on behalf of the project',
+      submitterName: 'Ridwanullah Baruwa',
+      submitterGithub: 'DanonymousCoder',
+      submitterEmail: '128502434+DanonymousCoder@users.noreply.github.com',
+      submitterRole: 'Maintainer',
       projectName: 'Relic',
       shortDescription: 'A self-hosted, format-aware photo archive that saves storage losslessly and restores every file bit for bit.',
       fullDescription:
@@ -105,12 +108,20 @@ for (const target of targets) {
   let added = 0;
   for (const { input, note } of ENTRIES) {
     const data = submissionSchema.parse(input);
-    const exists = await db.one(`SELECT id FROM submissions WHERE lower(submission_data->>'repositoryUrl') = lower($1)`, [data.repositoryUrl]);
-    if (exists) continue;
+    const exists = await db.one<{ id: number }>(`SELECT id FROM submissions WHERE lower(submission_data->>'repositoryUrl') = lower($1)`, [data.repositoryUrl]);
+    if (exists) {
+      // keep the submission and its review history; refresh what it says
+      await db.run(
+        `UPDATE submissions SET submission_data = $2, project_name = $3, submitter_name = $4, submitter_email = $5,
+           submitter_github = $6, updated_at = $7 WHERE id = $1`,
+        [exists.id, JSON.stringify(data), data.projectName, data.submitterName, data.submitterEmail, data.submitterGithub, new Date().toISOString()],
+      );
+      continue;
+    }
     const id = await createSubmission(db, data, '', await checkGithubRepo(data.repositoryUrl));
     await addReviewerNote(db, id, note);
     added++;
   }
-  console.log(`${target.url ? 'DATABASE_URL' : target.path}: queued ${added}, skipped ${ENTRIES.length - added} already present`);
+  console.log(`${target.url ? 'DATABASE_URL' : target.path}: queued ${added}, refreshed ${ENTRIES.length - added}`);
   await db.close();
 }
