@@ -1,7 +1,7 @@
 import { serve } from '@hono/node-server';
 import { config } from './config.ts';
 import { openDatabase } from './db.ts';
-import { createApp, probeHealth, type AppState } from './app.ts';
+import { createApp, passiveHealthProbe, type AppState } from './app.ts';
 import { checkGithubRepo } from './lib/github.ts';
 import { sendEmail } from './lib/email.ts';
 import { adminConfigured } from './lib/auth.ts';
@@ -25,7 +25,7 @@ const server = serve({ fetch: app.fetch, port: config.port, hostname: config.hos
   log.info('Server listening', { port: info.port, environment: config.environment });
 });
 
-const telemetry = startTelemetry(async () => probeHealth(db, state));
+const telemetry = startTelemetry(passiveHealthProbe(db, state, config.telemetryIntervalSeconds * 1000));
 const stopGfi = scheduleGfiSync({ db, token: config.githubToken }, config.gfiSyncHours);
 
 let stopping = false;

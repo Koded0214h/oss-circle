@@ -3,7 +3,7 @@ import { makeApp } from './helpers.ts';
 import { metrics, MetricsWindow, percentile } from '../observability/metrics.ts';
 import { buildPayload, startTelemetry, validatePayload } from '../observability/telemetry.ts';
 import { redact } from '../observability/logger.ts';
-import { probeHealth } from '../app.ts';
+import { passiveHealthProbe, probeHealth } from '../app.ts';
 
 describe('health endpoints', () => {
   it('liveness returns 200 without auth', async () => {
@@ -124,5 +124,25 @@ describe('log redaction', () => {
     expect(out.note).not.toContain('ada@example.com');
     expect(out.note).not.toContain('abc.def');
     expect(out.nested).toEqual({ cookie: '[redacted]', ok: 1 });
+  });
+});
+
+describe('telemetry health probe', () => {
+  it('does not query an idle database, so serverless Postgres can scale to zero', async () => {
+    const { db } = await makeApp();
+    let queries = 0;
+    const counted = { ...db, one: (sql: string, params?: unknown[]) => (queries++, db.one(sql, params)) } as typeof db;
+    const state = { shuttingDown: false };
+    const probe = passiveHealthProbe(counted, state, 60_000);
+
+    expect((await probe()).databaseConnected).toBe(true); // first probe checks once
+    expect(queries).toBe(1);
+    await probe();
+    await probe();
+    expect(queries).toBe(1); // idle: reuses the last result
+
+    (state as { lastApiAt?: number }).lastApiAt = Date.now();
+    await probe();
+    expect(queries).toBe(2); // recent API traffic: the database is awake, so check it
   });
 });

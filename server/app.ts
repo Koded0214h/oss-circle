@@ -35,6 +35,8 @@ export interface AppDeps {
 
 export interface AppState {
   shuttingDown: boolean;
+  /** When an API request last ran (ms). Background probes use it to avoid waking a scale-to-zero database. */
+  lastApiAt?: number;
 }
 
 /** Normalised route label for metrics: the registered pattern, never the raw URL. */
@@ -54,6 +56,20 @@ export async function probeHealth(db: DB, state: AppState): Promise<HealthProbe>
     ready: ping.ok && !state.shuttingDown,
     databaseConnected: ping.ok,
     databaseLatencyMs: ping.latencyMs,
+  };
+}
+
+/**
+ * Health for background telemetry. Serverless Postgres (Neon) suspends after a few idle minutes and bills
+ * for every minute it is awake, so a ping each interval would keep it running around the clock. Only ping
+ * when the API was used recently (the database is awake anyway); otherwise repeat the last result.
+ */
+export function passiveHealthProbe(db: DB, state: AppState, activeWithinMs: number) {
+  let last: HealthProbe | null = null;
+  return async (): Promise<HealthProbe> => {
+    const recent = state.lastApiAt !== undefined && Date.now() - state.lastApiAt < activeWithinMs;
+    if (recent || !last) last = await probeHealth(db, state);
+    return { ...last, ready: last.ready && !state.shuttingDown };
   };
 }
 
@@ -131,6 +147,7 @@ export function createApp(deps: AppDeps, state: AppState = { shuttingDown: false
 
   // 3. API
   app.use('/api/*', async (c, next) => {
+    state.lastApiAt = Date.now();
     await next();
     c.header('Cache-Control', 'no-store');
   });
